@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fieldstone Title — Email Signature Generator</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #F7F6F2;
+    color: #2C2C2A;
+    margin: 0;
+    padding: 40px 20px;
+    line-height: 1.5;
+  }
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  header {
+    margin-bottom: 32px;
+  }
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: #2C5D9C;
+    margin: 0 0 8px;
+  }
+  .lede {
+    font-size: 15px;
+    color: #5F5E5A;
+    margin: 0;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 1px solid #E5E3DC;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #5F5E5A;
+    margin: 0 0 18px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #2C2C2A;
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #2C2C2A;
+    background: #FAFAF7;
+    border: 1px solid #D3D1C7;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus {
+    border-color: #2C5D9C;
+    background: #FFFFFF;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .preview-frame {
+    background: #FAFAF7;
+    border: 1px solid #E5E3DC;
+    border-radius: 8px;
+    padding: 24px;
+    overflow-x: auto;
+  }
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: #2C5D9C;
+    color: #FFFFFF;
+  }
+  .btn-primary:hover { background: #234c80; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    background: #FFFFFF;
+    color: #2C2C2A;
+    border-color: #D3D1C7;
+  }
+  .btn-secondary:hover { background: #F1EFE8; }
+  .toast {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #E1F5EE;
+    color: #0F6E56;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 6px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  details {
+    background: #FFFFFF;
+    border: 1px solid #E5E3DC;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  summary {
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: "▸";
+    display: inline-block;
+    margin-right: 10px;
+    color: #888780;
+    transition: transform 0.15s;
+  }
+  details[open] summary::before { transform: rotate(90deg); }
+  .instructions-body {
+    padding: 0 20px 18px 40px;
+    font-size: 14px;
+    color: #444441;
+    line-height: 1.7;
+  }
+  .instructions-body ol {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .instructions-body li {
+    margin-bottom: 6px;
+  }
+  .instructions-body code {
+    background: #F1EFE8;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+  .footer-note {
+    font-size: 13px;
+    color: #888780;
+    text-align: center;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+<h1>Fieldstone signature generator</h1>
+<p class="lede">Fill in your details, click Copy, then paste into your email signature settings. Takes about a minute.</p>
+</header>
+
+<div class="card">
+<h2>Your details</h2>
+
+<div class="field">
+<label for="name">Full name</label>
+<input type="text" id="name" placeholder="Jane Smith" autocomplete="off">
+</div>
+
+<div class="field">
+<label for="title">Job title</label>
+<input type="text" id="title" placeholder="Closing Coordinator" autocomplete="off">
+</div>
+
+<div class="field">
+<label for="ext">Phone extension</label>
+<input type="text" id="ext" placeholder="100" autocomplete="off">
+</div>
+</div>
+
+<div class="card">
+<h2>Preview</h2>
+<div class="preview-frame">
+
+<table id="signature-output" cellpadding="0" cellspacing="0" border="0" style="font-family: Calibri, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #2C2C2A;">
+<tr>
+<td style="padding-right: 12px; vertical-align: middle; border-right: 3px solid #2C5D9C;">
+<a href="https://www.fieldstone-title.com" style="text-decoration: none; border: 0;"><img src="https://fieldstone-title.com/images/logo.png" alt="Fieldstone Title" width="135" style="display: block; max-width: 135px; height: auto; border: 0;"></a>
+</td>
+<td style="padding-left: 12px; vertical-align: middle;">
+<table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
+<tr><td style="padding: 0 0 2px 0; font-family: Calibri, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 22px; font-weight: bold; color: #2C5D9C; line-height: 26px;"><span id="out-name">Your Name</span></td></tr>
+<tr><td style="padding: 0 0 10px 0; font-family: Calibri, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; color: #3D3D38; line-height: 20px;"><span id="out-title">Your Title</span> &nbsp;|&nbsp; Fieldstone Title</td></tr>
+</table>
+<table cellpadding="0" cellspacing="0" border="0" style="font-family: Calibri, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; color: #000000; border-collapse: collapse;">
+<tr><td style="padding: 0 0 4px 0; font-size: 14px; line-height: 17px; color: #000000;"><span style="color: #3D3D38;">D</span> 248.838.3400 ext. <span id="out-ext">000</span> &nbsp;&middot;&nbsp; <span style="color: #3D3D38;">F</span> 1.866.206.8616</td></tr>
+<tr><td style="padding: 0 0 4px 0; font-size: 14px; line-height: 17px;"><a href="https://www.fieldstone-title.com" style="color: #2C5D9C; text-decoration: none;">www.fieldstone-title.com</a></td></tr>
+<tr><td style="padding: 0; font-size: 14px; line-height: 17px; color: #3D3D38;">3400 Auburn Road, Suite&nbsp;201, Auburn Hills, MI&nbsp;48326</td></tr>
+</table>
+</td>
+</tr>
+</table>
+
+</div>
+
+<div class="actions">
+<button class="btn btn-primary" id="copy-btn">Copy signature</button>
+<button class="btn btn-secondary" id="reset-btn">Clear fields</button>
+<span class="toast" id="toast">✓ Copied — now paste it into your signature settings</span>
+</div>
+</div>
+
+<div class="card" style="padding: 20px 24px;">
+<h2 style="margin-bottom: 14px;">How to install in your email</h2>
+
+<details>
+<summary>Outlook desktop (Windows)</summary>
+<div class="instructions-body">
+<ol>
+<li>Click <strong>File → Options → Mail → Signatures</strong></li>
+<li>Click <strong>New</strong>, name it "Fieldstone", click OK</li>
+<li>Click inside the big edit box, then paste (<code>Ctrl+V</code>)</li>
+<li>Set this signature as your default for "New messages" and "Replies/forwards"</li>
+<li>Click <strong>OK</strong>, then send yourself a test email to confirm</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>Outlook on the web (outlook.office.com)</summary>
+<div class="instructions-body">
+<ol>
+<li>Click the <strong>gear icon</strong> in the top right, then <strong>View all Outlook settings</strong></li>
+<li>Go to <strong>Mail → Compose and reply</strong></li>
+<li>In the signature editor, paste (<code>Ctrl+V</code>)</li>
+<li>Check both boxes to use it on new messages and replies</li>
+<li>Click <strong>Save</strong></li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>Gmail (web)</summary>
+<div class="instructions-body">
+<ol>
+<li>Click the <strong>gear icon</strong> in the top right, then <strong>See all settings</strong></li>
+<li>Scroll down to the <strong>Signature</strong> section</li>
+<li>Click <strong>Create new</strong>, name it "Fieldstone", click Create</li>
+<li>Click in the signature box and paste (<code>Ctrl+V</code> or <code>Cmd+V</code>)</li>
+<li>Under "Signature defaults" below, select your new signature for both dropdowns</li>
+<li>Scroll to the bottom and click <strong>Save Changes</strong></li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>Something's not working</summary>
+<div class="instructions-body">
+<p style="margin: 0 0 8px;">A few common issues:</p>
+<ol>
+<li><strong>Logo isn't showing.</strong> The first time someone receives your email, their email client may ask them to "Show images." That's normal. After they approve once, it loads automatically forever.</li>
+<li><strong>Pasting in Outlook removed the formatting.</strong> Don't use "Paste Special" or "Keep text only." Just regular paste (<code>Ctrl+V</code>).</li>
+<li><strong>Spacing looks off.</strong> Some email clients add extra line breaks. After pasting, check your signature renders correctly by sending yourself a test email rather than just looking at the editor preview.</li>
+<li><strong>Need to update later.</strong> Just reopen this page, fill in your info again, and replace your existing signature with the new one.</li>
+</ol>
+</div>
+</details>
+</div>
+
+<p class="footer-note">Questions? Ask Joe.</p>
+
+</div>
+
+<script>
+(function() {
+  var nameInput = document.getElementById('name');
+  var titleInput = document.getElementById('title');
+  var extInput = document.getElementById('ext');
+
+  var outName = document.getElementById('out-name');
+  var outTitle = document.getElementById('out-title');
+  var outExt = document.getElementById('out-ext');
+
+  var copyBtn = document.getElementById('copy-btn');
+  var resetBtn = document.getElementById('reset-btn');
+  var toast = document.getElementById('toast');
+  var sigOutput = document.getElementById('signature-output');
+
+  // localStorage isn't allowed in this environment, but we can persist within the session
+  // via just keeping the fields populated as the user types.
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function update() {
+    var name = nameInput.value.trim() || 'Your Name';
+    var title = titleInput.value.trim() || 'Your Title';
+    var ext = extInput.value.trim() || '000';
+
+    outName.textContent = name;
+    outTitle.textContent = title;
+    outExt.textContent = ext;
+  }
+
+  function showToast() {
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function() {
+      toast.classList.remove('show');
+    }, 3500);
+  }
+
+  function copySignature() {
+    // Copy as rich HTML so it pastes formatted into email signature editors
+    var html = sigOutput.outerHTML;
+    var plain = sigOutput.innerText;
+
+    if (navigator.clipboard && window.ClipboardItem) {
+      var blobHtml = new Blob([html], { type: 'text/html' });
+      var blobText = new Blob([plain], { type: 'text/plain' });
+      var item = new ClipboardItem({ 'text/html': blobHtml, 'text/plain': blobText });
+      navigator.clipboard.write([item]).then(showToast).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  }
+
+  function fallbackCopy() {
+    // Older browsers — select the rendered table and use execCommand
+    var range = document.createRange();
+    range.selectNode(sigOutput);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    try {
+      document.execCommand('copy');
+      showToast();
+    } catch (e) {
+      alert('Copy failed. Please select the signature manually and copy with Ctrl+C.');
+    }
+    sel.removeAllRanges();
+  }
+
+  function reset() {
+    nameInput.value = '';
+    titleInput.value = '';
+    extInput.value = '';
+    update();
+    nameInput.focus();
+  }
+
+  [nameInput, titleInput, extInput].forEach(function(el) {
+    el.addEventListener('input', update);
+  });
+
+  copyBtn.addEventListener('click', copySignature);
+  resetBtn.addEventListener('click', reset);
+
+  update();
+})();
+</script>
+
+</body>
+</html>
